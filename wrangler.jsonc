@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cogs-centre",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "main": "@tanstack/react-start/server-entry",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cogs-centre-db",
+      "database_id": "1ca5ec98-15ca-49ad-b920-f30b0aaa1d71",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

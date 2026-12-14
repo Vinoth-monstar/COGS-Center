@@ -1,0 +1,36 @@
+{
+  "direction": "editorial",
+  "goal": "visits",
+  "heroId": "",
+  "photoIds": [
+    "post7_0",
+    "post9_0",
+    "post10_0",
+    "post1_0",
+    "post2_0",
+    "post3_0",
+    "post4_0",
+    "post5_0",
+    "post6_0",
+    "post8_0",
+    "post11_0",
+    "post12_0"
+  ],
+  "videoIds": [
+    "video1",
+    "video2",
+    "video3",
+    "video4",
+    "video5",
+    "video6",
+    "video7",
+    "video8",
+    "video9"
+  ],
+  "itemIds": [],
+  "headline": "",
+  "ownerNotes": "",
+  "email": "",
+  "showRating": false,
+  "designIntent": "automatic"
+}
