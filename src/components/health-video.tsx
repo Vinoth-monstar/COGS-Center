@@ -15,5 +15,19 @@ export function FeaturedReel({ video }: { video: HealthVideo }) {
 
 export function VideoCard({ video }: { video: HealthVideo }) {
   const label = topics.find(topic => topic.id === video.topic)?.label
-  return <article className="video-card min-w-0"><div className="video-image-wrap">{video.src ? <video controls playsInline preload="metadata" poster={video.poster?.src} className="aspect-[9/16] w-full object-contain" aria-label={video.title}><source src={video.src} /><p>Your browser cannot play this video. <a href={video.sourceUrl}>Watch on Instagram</a>.</p></video> : <a href={video.sourceUrl} target="_blank" rel="noreferrer" className="group relative block" aria-label={`Watch on Instagram: ${video.title}`}>{video.poster && <SourceImage photo={video.poster} alt={`${video.title} — COGS Centre reel cover`} className="block aspect-[9/16] h-auto w-full object-contain transition-opacity group-hover:opacity-90" />}<span className="video-platform"><Camera size={13} aria-hidden="true" /> TAMIL · INSTAGRAM <ArrowUpRight size={14} aria-hidden="true" /></span></a>}</div><div className="pt-5"><div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-wider"><span className="text-blue">{label}</span>{video.publishedAt && <time className="text-slate" dateTime={video.publishedAt}>{displayDate(video.publishedAt)}</time>}</div><h2 className="mt-3 text-[21px] font-semibold leading-snug tracking-tight"><a href={video.sourceUrl} target="_blank" rel="noreferrer">{video.title}</a></h2><p className="mt-3 text-sm leading-6 text-slate">{video.summary}</p><a className="text-link mt-4" href={video.sourceUrl} target="_blank" rel="noreferrer">Watch on Instagram <ArrowUpRight size={15} aria-hidden="true" /></a></div></article>
+  return <article className="video-card" data-reveal>
+    <div className="video-image-wrap">
+      {video.src
+        ? <video controls playsInline preload="metadata" poster={video.poster?.src} aria-label={video.title}><source src={video.src} /><a href={video.sourceUrl}>Watch on Instagram</a></video>
+        : <a href={video.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Watch on Instagram: ${video.title}`}>
+            {video.poster && <SourceImage photo={video.poster} alt={`${video.title} — COGS reel cover`} />}
+          </a>}
+    </div>
+    <div className="video-details">
+      <div className="video-meta"><span>{label}</span>{video.publishedAt && <time dateTime={video.publishedAt}>{displayDate(video.publishedAt)}</time>}</div>
+      <h2><a href={video.sourceUrl} target="_blank" rel="noreferrer">{video.title}</a></h2>
+      <p>{video.summary}</p>
+      <a className="text-link" href={video.sourceUrl} target="_blank" rel="noreferrer">Watch on Instagram <ArrowUpRight size={14} aria-hidden="true" /></a>
+    </div>
+  </article>
 }

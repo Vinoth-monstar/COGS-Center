@@ -10,7 +10,7 @@ export const Route = createRootRoute({
   // (src/seo.config.ts), managed through the owner's SEO/GEO settings.
   head: (ctx) => {
     const seo = seoHead(ctx)
-    return { ...seo, links: [...seo.links, { rel: 'stylesheet', href: appCss }, { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' }, { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap' }] }
+    return { ...seo, links: [...seo.links, { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48 64x64' }, { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/favicon.svg' }, { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }, { rel: 'stylesheet', href: appCss }, { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' }, { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap' }] }
   },
   shellComponent: RootDocument,
   component: RootLayout,
@@ -23,7 +23,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-screen bg-white text-neutral-900 antialiased">
+      <body className="min-h-screen bg-white text-ink antialiased">
         {children}
         <Scripts />
       </body>

@@ -1,10 +1,13 @@
 import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, ArrowRight, Menu, Phone, MapPin, HeartPulse } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Menu, Phone, HeartPulse } from 'lucide-react'
 import { clinic, mediaCredits } from '@/lib/business'
 
 export function Wordmark({ light = false }: { light?: boolean }) {
-  return <span className={`wordmark ${light ? 'text-white' : 'text-ink'}`}><span className="wordmark-name">COGS<span className={light ? 'text-lime' : 'text-blue'}>˙</span></span><span className="wordmark-detail">CENTRE<span>CHENNAI</span></span></span>
+  return <span className={`wordmark ${light ? 'text-white' : 'text-ink'}`}>
+    <img className="brand-seal" src="/brand/cogs-seal.svg" alt="" width={60} height={60} />
+    <span className="brand-signature"><strong>{clinic.name}</strong><span>Chennai</span></span>
+  </span>
 }
 
 export function SiteHeader() {
@@ -12,12 +15,11 @@ export function SiteHeader() {
   const closeMenu = () => { if (menuRef.current) menuRef.current.open = false }
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <div className="topline"><div className="site-width flex items-center justify-between gap-4 py-2.5"><span className="flex items-center gap-2"><MapPin size={12} aria-hidden="true" />{clinic.location || clinic.name}</span><span className="hidden sm:inline">A conversation is a good place to start.</span><a href={clinic.social} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-white hover:text-lime">Instagram <ArrowUpRight size={13} aria-hidden="true" /></a></div></div>
     <header className="site-header"><div className="site-width flex min-h-23 items-center justify-between gap-5">
       <Link to="/" aria-label={`${clinic.name} home`} onClick={closeMenu}><Wordmark /></Link>
       <nav className="hidden items-center gap-9 text-sm font-medium md:flex" aria-label="Main navigation">
         <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'nav-current' }} className="nav-link">Home</Link>
-        <Link to="/health-library" search={{ topic: 'all' }} activeProps={{ className: 'nav-current' }} className="nav-link">Health library</Link>
+        <Link to="/health-library" search={{ topic: 'all' }} activeOptions={{ includeSearch: false }} activeProps={{ className: 'nav-current' }} className="nav-link">Health library</Link>
         <Link to="/visit" activeProps={{ className: 'nav-current' }} className="nav-link">Visit COGS</Link>
       </nav>
       <div className="flex items-center gap-3">

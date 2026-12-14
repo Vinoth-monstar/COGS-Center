@@ -1,13 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowUpRight, MapPin, Phone } from 'lucide-react'
-import { clinic, doctorPortrait } from '@/lib/business'
+import { ArrowDown, ArrowUpRight, Play, X } from 'lucide-react'
+import { clinic, doctorPortrait, videos } from '@/lib/business'
 import type { createAnatomyScene } from '@/lib/anatomy-scene'
 
+const plates = [
+  { image: '/anatomy/linen.svg', alt: 'A linen-clad figure viewed from the shoulders to the hips.' },
+  { image: '/anatomy/abdomen.svg', alt: 'An illustration of the upper abdomen with the stomach highlighted.' },
+  { image: '/anatomy/stomach.svg', alt: 'A close-up of the three-dimensional stomach.' },
+] as const
+
+// Each reading pairs a plate with a related explanation from the clinic's library.
+const readings = [
+  { title: 'Beyond BMI', text: 'BMI uses weight and height. It can’t tell you how much of your body is fat or muscle.', video: videos.find(video => video.id === 'video1') },
+  { title: 'Liver health', text: 'Liver changes can be hard to notice. Learn when to ask your doctor about liver tests.', video: videos.find(video => video.id === 'video3') },
+  { title: 'After surgery', text: 'After gallbladder surgery, some people find fatty meals harder to digest.', video: videos.find(video => video.id === 'video6') },
+] as const
+
 const chapters = [
-  { name: 'The body', first: 'Obesity &', last: 'gastro care.', description: 'Consultations on weight and digestive health in Velachery, with health guidance in Tamil.', image: '/anatomy/linen.svg', alt: 'A linen-clad figure viewed from the shoulders to the hips.', stop: 0 },
-  { name: 'Inside the body', first: 'Inside the', last: 'abdomen.', description: 'Look beneath the surface. Follow the illustration to see where the stomach sits in the upper abdomen.', image: '/anatomy/abdomen.svg', alt: 'An illustrated abdomen with the stomach picked out in terracotta.', stop: .48 },
-  { name: 'The stomach', first: 'Meet your', last: 'stomach.', description: `Explore digestive health in Tamil with ${clinic.doctor}, or bring your questions to the clinic.`, image: '/anatomy/stomach.svg', alt: 'An isolated three-dimensional stomach in warm terracotta.', stop: 1 },
+  { name: 'Cover', stop: 0 },
+  { name: 'Body', stop: .34 },
+  { name: 'Abdomen', stop: .66 },
+  { name: 'Stomach', stop: 1 },
 ] as const
 
 function loadPlate(src: string) {
@@ -29,7 +43,15 @@ export function AnatomyExperience() {
   const select = useRef<(index: number) => void>(() => {})
   const [chapter, setChapter] = useState(0)
   const [interactive, setInteractive] = useState(false)
-  const current = chapters[chapter]
+  const plateIndex = Math.max(0, chapter - 1)
+  const plate = plates[plateIndex]
+  const reading = readings[plateIndex]
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [playing, setPlaying] = useState<(typeof videos)[number] | null>(null)
+
+  useEffect(() => {
+    if (playing && !dialog.current?.open) dialog.current?.showModal()
+  }, [playing])
 
   useEffect(() => {
     const root = section.current!, sticky = panel.current!, frame = artwork.current!, surface = canvas.current!
@@ -43,14 +65,19 @@ export function AnatomyExperience() {
 
     function paint(value: number) {
       progress = Math.max(0, Math.min(1, value))
-      const next = progress < .30 ? 0 : progress < .73 ? 1 : 2
+      const next = progress < .28 ? 0 : progress < .54 ? 1 : progress < .83 ? 2 : 3
       if (next !== index) { index = next; setChapter(next) }
       if (progress === lastDraw) return
       lastDraw = progress
-      root.style.setProperty('--atlas-progress', String(progress))
-      const point = renderer?.draw(progress, width, height)
+      const turn = Math.min(1, progress / chapters[1].stop)
+      const open = turn * turn * (3 - 2 * turn)
+      const anatomy = Math.max(0, (progress - chapters[1].stop) / (1 - chapters[1].stop))
+      root.style.setProperty('--book-open', String(open))
+      root.style.setProperty('--journey-progress', String(progress))
+      root.style.setProperty('--atlas-progress', String(anatomy))
+      const point = renderer?.draw(anatomy, width, height)
       if (point) {
-        const textX = width * .81, textY = height * .18
+        const textX = width * .67, textY = height * .17
         leader.current?.setAttribute('d', `M ${point.x} ${point.y} L ${textX - 8} ${textY} H ${textX}`)
         marker.current?.setAttribute('cx', String(point.x))
         marker.current?.setAttribute('cy', String(point.y))
@@ -85,7 +112,7 @@ export function AnatomyExperience() {
       measure()
       if (reduced.matches) { paint(chapters[1].stop); return }
       try {
-        layers ??= Promise.all(chapters.map(c => loadPlate(c.image)))
+        layers ??= Promise.all(plates.map(plate => loadPlate(plate.image)))
         const [{ createAnatomyScene }, images] = await Promise.all([import('@/lib/anatomy-scene'), layers])
         if (disposed || token !== generation) return
         renderer = createAnatomyScene(surface, images)
@@ -135,46 +162,70 @@ export function AnatomyExperience() {
     }
   }, [])
 
-  return <section className="atlas" aria-label="From the whole body to the stomach" ref={section} data-chapter={chapter}>
+  return <section id="illustrated-guide" className="atlas" aria-label={`${clinic.doctor}’s illustrated health guide`} ref={section} data-chapter={chapter}>
     <div className="atlas-sticky" ref={panel}>
       <div className="atlas-layout site-width">
         <div className="atlas-copy">
-          <p className="atlas-location"><MapPin aria-hidden="true" size={14} />{clinic.location || 'Chennai'}</p>
-          <h1 className="atlas-title" aria-label="Obesity and gastro care in Chennai"><span key={chapter} aria-hidden="true">{current.first}<br /><em>{current.last}</em></span></h1>
-          <p className="atlas-description" key={current.name}>{current.description}</p>
+          <h2 className="atlas-title">Inside<br /><em>the body.</em></h2>
+          <p className="atlas-description">Open the illustrated guide and follow the body into a close-up of the stomach, with Tamil health lessons from {clinic.doctor}.</p>
           <div className="atlas-actions">
-            <a className="atlas-call" href={clinic.callHref}><Phone size={15} aria-hidden="true" />Call the clinic</a>
             <Link className="atlas-link" to="/health-library" search={{ topic: 'digestive' }}>Digestive health videos <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
-          {interactive && <button className="atlas-scroll" type="button" onClick={() => chapter < 2 ? select.current(chapter + 1) : document.getElementById('care-heading')?.scrollIntoView({ behavior: 'instant' })}>
-            <span><ArrowDown size={15} aria-hidden="true" /></span>{chapter === 2 ? 'Explore care at COGS' : 'Scroll to look inside'}
+          {interactive && <button className="atlas-scroll" type="button" onClick={() => chapter < 3 ? select.current(chapter + 1) : document.getElementById('care-heading')?.scrollIntoView({ behavior: 'instant' })}>
+            <span><ArrowDown size={15} aria-hidden="true" /></span>{['Scroll to open the book', 'Look inside the body', 'Explore the stomach', 'Explore care at COGS'][chapter]}
           </button>}
         </div>
-        {doctorPortrait && <figure className="atlas-portrait">
-          <div className="portrait-window">
-            <img src={doctorPortrait.src} width={doctorPortrait.width} height={doctorPortrait.height}
-              alt={clinic.doctor} fetchPriority="high" />
-          </div>
-          <figcaption><strong>{clinic.doctor}</strong><span>{clinic.name}</span></figcaption>
-        </figure>}
         <figure className="atlas-figure">
-          <div className="atlas-art" ref={artwork} role="img" aria-label={current.alt}>
-            <img className="atlas-poster" src={current.image} alt="" fetchPriority="high" />
-            <div className="atlas-shadow" aria-hidden="true" />
-            <canvas ref={canvas} aria-hidden="true" />
-            <svg className="atlas-leader" aria-hidden="true"><path ref={leader} /><circle ref={marker} r="2.5" /></svg>
-            <span className="atlas-pin" aria-hidden="true">Stomach</span>
+          <div className="folio-stage">
+            <div className="folio-volume">
+              <div className="folio-page" aria-hidden={chapter === 0}>
+                <div className="atlas-art" ref={artwork} role="img" aria-label={plate.alt}>
+                  <img className="atlas-poster" src={plate.image} alt="" />
+                  <div className="atlas-shadow" aria-hidden="true" />
+                  <canvas ref={canvas} aria-hidden="true" />
+                  <svg className="atlas-leader" aria-hidden="true"><path ref={leader} /><circle ref={marker} r="2.5" /></svg>
+                  <span className="atlas-pin" aria-hidden="true">Stomach</span>
+                </div>
+                <span className="folio-legend">{['The whole body', 'The upper abdomen', 'The stomach'][plateIndex]}</span>
+              </div>
+              <div className="folio-hinge">
+                <button type="button" className="folio-front" inert={chapter !== 0} disabled={!interactive}
+                  aria-label={`Open ${clinic.doctor}’s illustrated health guide`} onClick={() => select.current(1)}>
+                  <span className="folio-cover-line"><img src="/brand/cogs-seal.svg" alt="" />{clinic.name}</span>
+                  <span className="folio-cover-title">Inside<br /><i>the body.</i></span>
+                  {doctorPortrait && <span className="portrait-window"><img src={doctorPortrait.src} width={doctorPortrait.width} height={doctorPortrait.height} alt="" fetchPriority="high" /></span>}
+                  <span className="folio-author">{clinic.doctor}</span>
+                </button>
+                <div className="folio-inside" inert={chapter === 0}>
+                  <span className="folio-byline">{clinic.doctor} explains</span>
+                  <div className="folio-reading">
+                    <h2>{reading.title}</h2>
+                    <p>{reading.text}</p>
+                  </div>
+                  {reading.video && <button type="button" className="folio-watch" onClick={() => setPlaying(reading.video ?? null)} aria-haspopup="dialog"
+                    aria-label={`Watch ${reading.video.title} in Tamil`}><Play size={13} fill="currentColor" aria-hidden="true" />Watch in Tamil</button>}
+                </div>
+              </div>
+            </div>
           </div>
           <figcaption className="atlas-caption">
-            <span className="atlas-plate-index" aria-hidden="true"><b>0{chapter + 1}</b> / 03</span>
-            <span className="atlas-mobile-cue"><ArrowDown size={12} aria-hidden="true" />Scroll</span>
-            <div className="atlas-chapters" role="group" aria-label="Illustration chapters">{chapters.map((item, i) =>
-              <button key={item.image} type="button" disabled={!interactive} aria-pressed={chapter === i} onClick={() => select.current(i)}>{item.name}</button>
+            <span className="atlas-plate-index" aria-hidden="true"><b>0{chapter + 1}</b> / 04</span>
+            <span className="atlas-mobile-cue"><ArrowDown size={13} aria-hidden="true" />{chapter === 0 ? 'Scroll to open' : 'Scroll'}</span>
+            <div className="atlas-chapters" role="group" aria-label="Book chapters">{chapters.map((item, i) =>
+              <button key={item.name} type="button" disabled={!interactive} aria-pressed={chapter === i} onClick={() => select.current(i)}>{item.name}</button>
             )}</div>
           </figcaption>
         </figure>
       </div>
       <div className="atlas-track" aria-hidden="true"><i /></div>
     </div>
+    <dialog ref={dialog} className="folio-player" aria-labelledby="guide-video-title" onClose={() => setPlaying(null)}>
+      {playing && <>
+        <header><h2 id="guide-video-title">{playing.title}</h2><button type="button" aria-label="Close video" onClick={() => dialog.current?.close()}><X size={21} /></button></header>
+        <iframe title={`${playing.title} — Tamil video by ${clinic.doctor}`}
+          src={playing.embedUrl || `${playing.sourceUrl.replace(/\/$/, '')}/embed/`} allow="fullscreen; encrypted-media" allowFullScreen />
+        <a href={playing.sourceUrl} target="_blank" rel="noreferrer">Watch on Instagram <ArrowUpRight size={14} aria-hidden="true" /></a>
+      </>}
+    </dialog>
   </section>
 }

@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppleTouchIconDotpngRouteImport } from './routes/apple-touch-icon[.]png'
+import { Route as CogsCentreDotjpgRouteImport } from './routes/cogs-centre[.]jpg'
+import { Route as FaviconDoticoRouteImport } from './routes/favicon[.]ico'
 import { Route as HealthLibraryRouteImport } from './routes/health-library'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -21,6 +24,21 @@ import { Route as ApiFilesSplatRouteImport } from './routes/api/files.$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppleTouchIconDotpngRoute = AppleTouchIconDotpngRouteImport.update({
+  id: '/apple-touch-icon.png',
+  path: '/apple-touch-icon.png',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CogsCentreDotjpgRoute = CogsCentreDotjpgRouteImport.update({
+  id: '/cogs-centre.jpg',
+  path: '/cogs-centre.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaviconDoticoRoute = FaviconDoticoRouteImport.update({
+  id: '/favicon.ico',
+  path: '/favicon.ico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthLibraryRoute = HealthLibraryRouteImport.update({
@@ -61,6 +79,9 @@ const ApiFilesSplatRoute = ApiFilesSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/apple-touch-icon.png': typeof AppleTouchIconDotpngRoute
+  '/cogs-centre.jpg': typeof CogsCentreDotjpgRoute
+  '/favicon.ico': typeof FaviconDoticoRoute
   '/health-library': typeof HealthLibraryRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -71,6 +92,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/apple-touch-icon.png': typeof AppleTouchIconDotpngRoute
+  '/cogs-centre.jpg': typeof CogsCentreDotjpgRoute
+  '/favicon.ico': typeof FaviconDoticoRoute
   '/health-library': typeof HealthLibraryRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -82,6 +106,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/apple-touch-icon.png': typeof AppleTouchIconDotpngRoute
+  '/cogs-centre.jpg': typeof CogsCentreDotjpgRoute
+  '/favicon.ico': typeof FaviconDoticoRoute
   '/health-library': typeof HealthLibraryRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -94,6 +121,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/apple-touch-icon.png'
+    | '/cogs-centre.jpg'
+    | '/favicon.ico'
     | '/health-library'
     | '/llms.txt'
     | '/robots.txt'
@@ -104,6 +134,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/apple-touch-icon.png'
+    | '/cogs-centre.jpg'
+    | '/favicon.ico'
     | '/health-library'
     | '/llms.txt'
     | '/robots.txt'
@@ -114,6 +147,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/apple-touch-icon.png'
+    | '/cogs-centre.jpg'
+    | '/favicon.ico'
     | '/health-library'
     | '/llms.txt'
     | '/robots.txt'
@@ -125,6 +161,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppleTouchIconDotpngRoute: typeof AppleTouchIconDotpngRoute
+  CogsCentreDotjpgRoute: typeof CogsCentreDotjpgRoute
+  FaviconDoticoRoute: typeof FaviconDoticoRoute
   HealthLibraryRoute: typeof HealthLibraryRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -141,6 +180,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apple-touch-icon.png': {
+      id: '/apple-touch-icon.png'
+      path: '/apple-touch-icon.png'
+      fullPath: '/apple-touch-icon.png'
+      preLoaderRoute: typeof AppleTouchIconDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cogs-centre.jpg': {
+      id: '/cogs-centre.jpg'
+      path: '/cogs-centre.jpg'
+      fullPath: '/cogs-centre.jpg'
+      preLoaderRoute: typeof CogsCentreDotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favicon.ico': {
+      id: '/favicon.ico'
+      path: '/favicon.ico'
+      fullPath: '/favicon.ico'
+      preLoaderRoute: typeof FaviconDoticoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/health-library': {
@@ -197,6 +257,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppleTouchIconDotpngRoute: AppleTouchIconDotpngRoute,
+  CogsCentreDotjpgRoute: CogsCentreDotjpgRoute,
+  FaviconDoticoRoute: FaviconDoticoRoute,
   HealthLibraryRoute: HealthLibraryRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

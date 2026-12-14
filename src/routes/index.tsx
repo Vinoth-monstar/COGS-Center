@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { SitePage } from '@/components/site-page'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, HeartPulse, Leaf, MapPin, MoveUpRight, Phone, Play, Scale, Stethoscope } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, HeartPulse, Leaf, MapPin, MoveUpRight, Phone, Play, Scale, Stethoscope } from 'lucide-react'
 import { clinic, featuredVideo, previewVideos, topics } from '@/lib/business'
 import type { Topic } from '@/lib/business'
 import { SourceImage } from '@/components/health-video'
@@ -15,16 +15,35 @@ const careTopics = [
   { topic: 'wellbeing', name: 'Everyday wellbeing', description: 'Healthy ageing, medicine safety and preventive habits.', icon: Leaf },
 ] satisfies { topic: Topic; name: string; description: string; icon: typeof Scale }[]
 
+function DoctorBanner() {
+  return <section className="doctor-banner" aria-labelledby="doctor-banner-title">
+    <div className="doctor-banner-layout site-width">
+      <div className="doctor-banner-copy">
+        <p className="doctor-banner-place"><MapPin size={14} aria-hidden="true" />{clinic.location}</p>
+        <h1 id="doctor-banner-title">Obesity &amp;<br /><em>gastro care.</em></h1>
+        <p className="doctor-banner-name">{clinic.doctor}</p>
+        <div className="doctor-banner-actions">
+          <a href={clinic.callHref}><Phone size={15} aria-hidden="true" />Call the clinic</a>
+          <a href="#illustrated-guide">Explore the book <ArrowDown size={15} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <div className="doctor-banner-photo">
+        <img src="/cogs-centre.jpg" width="1200" height="630" alt={clinic.doctor + ' at COGS Centre'} fetchPriority="high" />
+      </div>
+    </div>
+  </section>
+}
+
 function CareGuide() {
   return <section className="home-care" aria-labelledby="care-heading">
     <div className="site-width care-layout">
-      <div className="care-intro">
+      <div className="care-intro" data-reveal>
         <h2 id="care-heading" className="home-display">What brings<br /><em>you in?</em></h2>
         <p>Choose a topic to explore the clinic’s Tamil health guides before or after your visit.</p>
       </div>
       <div className="care-directory">
         {careTopics.map(({ topic, name, description, icon: Icon }) =>
-          <Link key={topic} to="/health-library" search={{ topic }} className="care-entry">
+          <Link key={topic} to="/health-library" search={{ topic }} className="care-entry" data-reveal>
             <span className="care-symbols" aria-hidden="true"><Icon size={25} strokeWidth={1.25} /><ArrowUpRight size={17} /></span>
             <h3>{name}</h3><p>{description}</p>
           </Link>
@@ -40,13 +59,13 @@ function HealthJournal() {
   const useScalePhoto = featured.title.includes('BMI')
   return <section className="home-journal" aria-labelledby="video-heading">
     <div className="site-width">
-      <div className="journal-heading">
+      <div className="journal-heading" data-reveal>
         <div><p className="home-kicker">Tamil health library</p>
           <h2 id="video-heading" className="home-display">{clinic.doctor} <em>explains.</em></h2></div>
         <Link className="home-text-link" to="/health-library" search={{ topic: 'all' }}>Browse all videos <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
       <div className="journal-layout">
-        <article className="journal-feature">
+        <article className="journal-feature" data-reveal>
           <a className="journal-cover" href={featured.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Watch on Instagram: ${featured.title}`}>
             {useScalePhoto
               ? <img src="/editorial/body-composition.svg" width={1050} height={700} alt="" loading="lazy" />
@@ -61,7 +80,7 @@ function HealthJournal() {
         </article>
         <div className="journal-list">
           {previewVideos.map(video => <article key={video.id}>
-            <a className="journal-entry" href={video.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Watch on Instagram: ${video.title}`}>
+            <a className="journal-entry" data-reveal href={video.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Watch on Instagram: ${video.title}`}>
               {video.poster && <div className="journal-thumb"><SourceImage photo={video.poster} alt={`Reel cover for ${video.title}`} /></div>}
               <div className="journal-details">
                 <p className="home-kicker">{topics.find(topic => topic.id === video.topic)?.label}</p>
@@ -78,7 +97,7 @@ function HealthJournal() {
 
 function VisitClinic() {
   return <section className="home-visit" aria-labelledby="contact-heading">
-    <div className="visit-layout site-width">
+    <div className="visit-layout site-width" data-reveal>
       <div>
         <p className="home-kicker"><MapPin size={14} aria-hidden="true" />{clinic.location || 'Chennai'}</p>
         <h2 id="contact-heading" className="home-display">Visit <em>COGS Centre.</em></h2>
@@ -98,29 +117,11 @@ function VisitClinic() {
 }
 
 function Home() {
-  const page = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (motion.matches || !page.current) return
-    const animations: Animation[] = []
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return
-        if (!motion.matches) animations.push(entry.target.animate(
-          [{ opacity: .55, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 460, easing: 'ease-out' }
-        ))
-        observer.unobserve(entry.target)
-      })
-    }, { threshold: .08 })
-    page.current.querySelectorAll('.care-intro,.care-entry,.journal-heading,.journal-feature,.journal-entry,.visit-layout').forEach(el => observer.observe(el))
-    return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()) }
-  }, [])
-
-  return <main id="main" className="cogs-home" ref={page}>
+  return <SitePage className="cogs-home">
+    <DoctorBanner />
     <AnatomyExperience />
     <CareGuide />
     <HealthJournal />
     <VisitClinic />
-  </main>
+  </SitePage>
 }

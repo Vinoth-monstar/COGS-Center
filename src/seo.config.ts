@@ -59,6 +59,15 @@ export const seo: SeoConfig = {
       "summary": "COGS Centre is Chennai Obesity & Gastro Surgeons Clinic in Velachery, Chennai. The site introduces the clinic, shares Tamil health-awareness videos from Dr. Prabudoss, and provides its published phone number and address."
     },
     {
+      "path": "/apple-touch-icon.png"
+    },
+    {
+      "path": "/cogs-centre.jpg"
+    },
+    {
+      "path": "/favicon.ico"
+    },
+    {
       "path": "/health-library",
       "title": "Tamil Health Video Library",
       "description": "Watch Dr. Prabudoss’s explanations on weight, nutrition, liver health, recovery after surgery and everyday wellbeing from COGS Centre.",
@@ -82,6 +91,9 @@ export const seo: SeoConfig = {
   ],
   "paths": [
     "/",
+    "/apple-touch-icon.png",
+    "/cogs-centre.jpg",
+    "/favicon.ico",
     "/health-library",
     "/llms.txt",
     "/robots.txt",
