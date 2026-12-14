@@ -21,7 +21,7 @@ export function SiteHeader() {
         <Link to="/visit" activeProps={{ className: 'nav-current' }} className="nav-link">Visit COGS</Link>
       </nav>
       <div className="flex items-center gap-3">
-        <a href={clinic.callHref} className="button button-blue header-call"><Phone size={15} aria-hidden="true" /><span>{clinic.phone ? 'Call the clinic' : 'Get in touch'}</span><ArrowUpRight size={16} className="hidden lg:block" aria-hidden="true" /></a>
+        <a href={clinic.callHref} aria-label={clinic.phone ? 'Call the clinic' : 'Get in touch with the clinic'} className="button button-blue header-call"><Phone size={15} aria-hidden="true" /><span>{clinic.phone ? 'Call the clinic' : 'Get in touch'}</span><ArrowUpRight size={16} className="hidden lg:block" aria-hidden="true" /></a>
         <details ref={menuRef} className="mobile-menu md:hidden"><summary aria-label="Open navigation menu"><Menu size={23} aria-hidden="true" /></summary><nav aria-label="Mobile navigation" className="mobile-menu-panel"><Link to="/" onClick={closeMenu}>Home <ArrowUpRight size={17} /></Link><Link to="/health-library" search={{ topic: 'all' }} onClick={closeMenu}>Health library <ArrowUpRight size={17} /></Link><Link to="/visit" onClick={closeMenu}>Visit COGS <ArrowUpRight size={17} /></Link><a href={clinic.social} target="_blank" rel="noreferrer" onClick={closeMenu}>Instagram <ArrowUpRight size={17} /></a></nav></details>
       </div>
     </div></header>
