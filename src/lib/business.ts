@@ -11,6 +11,7 @@ const reference: BusinessReference = referenceData
 const sourceById = new Map(reference.sources.map(source => [source.id, source]))
 const selectedPhotos = reference.photos.filter(photo => selections.photoIds.includes(photo.id))
 const photoById = new Map(selectedPhotos.map(photo => [photo.id, photo]))
+export const doctorPortrait = photoById.get('post7_0')
 const selectedContent = reference.content.filter(entry => entry.sourceId === reference.name.sourceId || entry.photoIds.some(id => selections.photoIds.includes(id)) || entry.videoIds.some(id => selections.videoIds.includes(id)))
 const captions = selectedContent.map(entry => entry.text).join('\n')
 // The contact fields are empty in the profile. These exact published values are

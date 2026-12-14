@@ -1,57 +1,126 @@
 import { useEffect, useRef } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, HeartPulse, Phone, Activity, Stethoscope, Sprout, ArrowDown } from 'lucide-react'
-import { clinic, previewVideos } from '@/lib/business'
-import { VideoCard } from '@/components/health-video'
-import { ContactBand } from '@/components/site-shell'
+import { ArrowRight, ArrowUpRight, HeartPulse, Leaf, MapPin, MoveUpRight, Phone, Play, Scale, Stethoscope } from 'lucide-react'
+import { clinic, featuredVideo, previewVideos, topics } from '@/lib/business'
+import type { Topic } from '@/lib/business'
+import { SourceImage } from '@/components/health-video'
 import { AnatomyExperience } from '@/components/anatomy-experience'
 
 export const Route = createFileRoute('/')({ component: Home })
 
+const careTopics = [
+  { topic: 'weight', name: 'Weight & nutrition', description: 'Body composition, food choices and health beyond BMI.', icon: Scale },
+  { topic: 'digestive', name: 'Digestive health', description: 'Liver health and questions to discuss with your doctor.', icon: Stethoscope },
+  { topic: 'recovery', name: 'After surgery', description: 'Food, movement and everyday life during recovery.', icon: HeartPulse },
+  { topic: 'wellbeing', name: 'Everyday wellbeing', description: 'Healthy ageing, medicine safety and preventive habits.', icon: Leaf },
+] satisfies { topic: Topic; name: string; description: string; icon: typeof Scale }[]
+
+function CareGuide() {
+  return <section className="home-care" aria-labelledby="care-heading">
+    <div className="site-width care-layout">
+      <div className="care-intro">
+        <h2 id="care-heading" className="home-display">What brings<br /><em>you in?</em></h2>
+        <p>Choose a topic to explore the clinic’s Tamil health guides before or after your visit.</p>
+      </div>
+      <div className="care-directory">
+        {careTopics.map(({ topic, name, description, icon: Icon }) =>
+          <Link key={topic} to="/health-library" search={{ topic }} className="care-entry">
+            <span className="care-symbols" aria-hidden="true"><Icon size={25} strokeWidth={1.25} /><ArrowUpRight size={17} /></span>
+            <h3>{name}</h3><p>{description}</p>
+          </Link>
+        )}
+      </div>
+    </div>
+  </section>
+}
+
+function HealthJournal() {
+  const featured = featuredVideo
+  if (!featured) return null
+  const useScalePhoto = featured.title.includes('BMI')
+  return <section className="home-journal" aria-labelledby="video-heading">
+    <div className="site-width">
+      <div className="journal-heading">
+        <div><p className="home-kicker">Tamil health library</p>
+          <h2 id="video-heading" className="home-display">{clinic.doctor} <em>explains.</em></h2></div>
+        <Link className="home-text-link" to="/health-library" search={{ topic: 'all' }}>Browse all videos <ArrowRight size={16} aria-hidden="true" /></Link>
+      </div>
+      <div className="journal-layout">
+        <article className="journal-feature">
+          <a className="journal-cover" href={featured.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Watch on Instagram: ${featured.title}`}>
+            {useScalePhoto
+              ? <img src="/editorial/body-composition.svg" width={1050} height={700} alt="" loading="lazy" />
+              : featured.poster && <SourceImage photo={featured.poster} />}
+            <span className="journal-play"><Play size={14} fill="currentColor" aria-hidden="true" />Watch on Instagram</span>
+          </a>
+          <div className="journal-feature-copy">
+            <p className="home-kicker">{topics.find(topic => topic.id === featured.topic)?.label}</p>
+            <h3><a href={featured.sourceUrl} target="_blank" rel="noreferrer">{featured.title}</a></h3>
+            <p>{featured.summary}</p>
+          </div>
+        </article>
+        <div className="journal-list">
+          {previewVideos.map(video => <article key={video.id}>
+            <a className="journal-entry" href={video.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Watch on Instagram: ${video.title}`}>
+              {video.poster && <div className="journal-thumb"><SourceImage photo={video.poster} alt={`Reel cover for ${video.title}`} /></div>}
+              <div className="journal-details">
+                <p className="home-kicker">{topics.find(topic => topic.id === video.topic)?.label}</p>
+                <h3>{video.title}</h3><span className="journal-watch"><Play size={11} aria-hidden="true" />Watch in Tamil</span>
+              </div>
+              <ArrowUpRight className="journal-go" size={16} aria-hidden="true" />
+            </a>
+          </article>)}
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
+function VisitClinic() {
+  return <section className="home-visit" aria-labelledby="contact-heading">
+    <div className="visit-layout site-width">
+      <div>
+        <p className="home-kicker"><MapPin size={14} aria-hidden="true" />{clinic.location || 'Chennai'}</p>
+        <h2 id="contact-heading" className="home-display">Visit <em>COGS Centre.</em></h2>
+        <p className="visit-intro">Call to ask about consultation availability, fees and a convenient time to visit.</p>
+        <a className="visit-call" href={clinic.callHref}><Phone size={16} aria-hidden="true" />{clinic.phone || 'Contact the clinic'}</a>
+      </div>
+      <div className="visit-address">
+        <h3>Find the clinic</h3>
+        {clinic.address && <address>{clinic.address}</address>}
+        <div className="visit-links">
+          {clinic.directions && <a href={clinic.directions} target="_blank" rel="noreferrer">Get directions <MoveUpRight size={14} aria-hidden="true" /></a>}
+          <Link to="/visit">Plan your visit <ArrowRight size={15} aria-hidden="true" /></Link>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
 function Home() {
   const page = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (motion.matches || !page.current) return
     const animations: Animation[] = []
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return
-      animations.push(entry.target.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }))
-      observer.unobserve(entry.target)
-    }), { threshold: .10 })
-    page.current?.querySelectorAll('.home-reveal').forEach(element => observer.observe(element))
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        if (!motion.matches) animations.push(entry.target.animate(
+          [{ opacity: .55, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 460, easing: 'ease-out' }
+        ))
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: .08 })
+    page.current.querySelectorAll('.care-intro,.care-entry,.journal-heading,.journal-feature,.journal-entry,.visit-layout').forEach(el => observer.observe(el))
     return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()) }
   }, [])
 
-  return <main id="main" ref={page}>
-    <section className="anatomy-hero" aria-labelledby="home-heading">
-      <div className="site-width anatomy-hero-grid">
-        <div className="anatomy-hero-copy">
-          <p className="anatomy-eyebrow"><span aria-hidden="true" />OBESITY & GASTRO CARE · CHENNAI</p>
-          <h1 id="home-heading">Better health.<br /><em>From within.</em></h1>
-          <p className="anatomy-hero-description">Your body has a story. Let’s understand it together. Thoughtful obesity and gastro care, and clear conversations about the health of you and your family.</p>
-          <div className="anatomy-hero-actions"><a href={clinic.callHref} className="button anatomy-primary"><Phone size={15} aria-hidden="true" />Let’s talk about your health<ArrowUpRight size={17} aria-hidden="true" /></a><Link to="/health-library" search={{ topic: 'all' }} className="anatomy-secondary">Explore health guidance<ArrowRight size={16} aria-hidden="true" /></Link></div>
-          <div className="anatomy-doctor-intro"><span className="anatomy-doctor-icon"><Stethoscope size={21} strokeWidth={1.5} aria-hidden="true" /></span><div><p>Guidance from {clinic.doctor}</p><span>In Tamil. For a little more clarity.</span></div></div>
-          <a href="#care-heading" className="anatomy-scroll-link"><span><ArrowDown size={15} aria-hidden="true" /></span>Good care starts with understanding</a>
-        </div>
-        <AnatomyExperience />
-      </div>
-      <nav className="anatomy-care-nav site-width" aria-label="Explore health topics">
-        <Link to="/health-library" search={{ topic: 'weight' }}><Activity size={22} strokeWidth={1.5} aria-hidden="true" /><div><span>01 / WEIGHT & NUTRITION</span><strong>A fuller picture of you</strong></div><ArrowUpRight size={19} aria-hidden="true" /></Link>
-        <Link to="/health-library" search={{ topic: 'digestive' }}><Stethoscope size={22} strokeWidth={1.5} aria-hidden="true" /><div><span>02 / DIGESTIVE HEALTH</span><strong>Feel more informed</strong></div><ArrowUpRight size={19} aria-hidden="true" /></Link>
-        <Link to="/health-library" search={{ topic: 'recovery' }}><HeartPulse size={22} strokeWidth={1.5} aria-hidden="true" /><div><span>03 / AFTER SURGERY</span><strong>Your recovery, understood</strong></div><ArrowUpRight size={19} aria-hidden="true" /></Link>
-      </nav>
-    </section>
-
-    <section className="home-reveal site-width section-space grid gap-12 lg:grid-cols-[.95fr_1.05fr] lg:gap-24" aria-labelledby="care-heading"><div><p className="eyebrow text-blue">START WITH UNDERSTANDING</p><h2 id="care-heading" className="section-title mt-5">Your questions.<br />A good place<br />to start.</h2><p className="mt-6 max-w-88 text-sm leading-7 text-slate">Health decisions can feel overwhelming. Explore straightforward explanations about the things that matter to you, then talk to your doctor about your own needs.</p><Link to="/visit" className="text-link mt-7">A conversation with COGS <ArrowRight size={16} aria-hidden="true" /></Link></div><div className="min-w-0">
-      <Link to="/health-library" search={{ topic: 'weight' }} className="care-row"><span className="pt-1 text-[11px] text-blue">01</span><div><h3 className="text-xl font-semibold tracking-tight">Look beyond the weighing scale</h3><p className="mt-2 text-sm leading-6 text-slate">Body composition, nutrition and a fuller picture of weight health.</p></div><ArrowUpRight size={20} aria-hidden="true" /></Link>
-      <Link to="/health-library" search={{ topic: 'digestive' }} className="care-row"><span className="pt-1 text-[11px] text-blue">02</span><div><h3 className="text-xl font-semibold tracking-tight">Understand your digestive health</h3><p className="mt-2 text-sm leading-6 text-slate">A closer look at liver health and questions to discuss with your doctor.</p></div><ArrowUpRight size={20} aria-hidden="true" /></Link>
-      <Link to="/health-library" search={{ topic: 'recovery' }} className="care-row"><span className="pt-1 text-[11px] text-blue">03</span><div><h3 className="text-xl font-semibold tracking-tight">Make sense of life after surgery</h3><p className="mt-2 text-sm leading-6 text-slate">Food, movement and recovery after appendix, hernia and gallbladder surgery.</p></div><ArrowUpRight size={20} aria-hidden="true" /></Link>
-      <Link to="/health-library" search={{ topic: 'wellbeing' }} className="care-row"><span className="pt-1 text-[11px] text-blue">04</span><div><h3 className="text-xl font-semibold tracking-tight">Be informed about everyday wellbeing</h3><p className="mt-2 text-sm leading-6 text-slate">Healthy ageing, medicine safety and the questions to ask about IV therapy.</p></div><ArrowUpRight size={20} aria-hidden="true" /></Link>
-    </div></section>
-
-    <section className="home-reveal doctor-bar" aria-labelledby="doctor-heading"><div className="site-width grid items-center gap-7 py-10 md:grid-cols-[1fr_1.2fr_auto]"><div className="flex items-center gap-5"><span className="doctor-monogram"><Stethoscope size={27} strokeWidth={1.4} aria-hidden="true" /></span><div><p className="eyebrow text-lime">MEET THE VOICE BEHIND THE GUIDANCE</p><h2 id="doctor-heading" className="mt-2 text-2xl font-semibold tracking-tight">{clinic.doctor}</h2></div></div><p className="text-sm leading-7 text-white/75">From body composition to recovery after surgery, explore practical explanations in Tamil for you and your family.</p><Link to="/health-library" search={{ topic: 'all' }} className="button button-lime justify-self-start">Doctor explains <ArrowUpRight size={17} aria-hidden="true" /></Link></div></section>
-
-    <section className="home-reveal site-width section-space" aria-labelledby="video-heading"><div className="mb-10 flex flex-wrap items-end justify-between gap-6"><div><p className="eyebrow text-blue">THE HEALTH LIBRARY</p><h2 id="video-heading" className="section-title mt-4">A little clarity.<br />A healthier perspective.</h2></div><div className="max-w-75"><p className="mb-4 text-sm leading-6 text-slate">Real questions. Useful explanations.<br />Health awareness in Tamil, from COGS.</p><Link to="/health-library" search={{ topic: 'all' }} className="text-link">Explore all videos <ArrowRight size={17} aria-hidden="true" /></Link></div></div><div className="grid min-w-0 gap-x-8 gap-y-11 sm:grid-cols-3">{previewVideos.map(video => <VideoCard key={video.id} video={video} />)}</div><p className="mt-9 flex items-start gap-2.5 border-t border-line pt-5 text-xs leading-6 text-slate"><Sprout className="mt-1 shrink-0 text-blue" size={16} aria-hidden="true" />These videos offer general health awareness. Your care should always be guided by your own doctor.</p></section>
-    <ContactBand />
+  return <main id="main" className="cogs-home" ref={page}>
+    <AnatomyExperience />
+    <CareGuide />
+    <HealthJournal />
+    <VisitClinic />
   </main>
 }

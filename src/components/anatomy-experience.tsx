@@ -1,98 +1,180 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, MoveHorizontal, Pause, Play, RotateCcw, RotateCw } from 'lucide-react'
-import type { AnatomyControls, AnatomyFocus } from '@/lib/anatomy-scene'
+import { ArrowDown, ArrowUpRight, MapPin, Phone } from 'lucide-react'
+import { clinic, doctorPortrait } from '@/lib/business'
+import type { createAnatomyScene } from '@/lib/anatomy-scene'
 
-const focuses: { id: AnatomyFocus; label: string; title: string; description: string }[] = [
-  { id: 'body', label: 'Whole body', title: 'A little understanding goes a long way.', description: 'Explore the connections within. Clear health guidance starts with a clearer picture.' },
-  { id: 'digestive', label: 'Stomach & gut', title: 'Get to know your digestive health.', description: 'Discover the doctor’s Tamil explanations on digestive health and life after surgery.' },
-  { id: 'liver', label: 'Liver health', title: 'Your liver health, better understood.', description: 'Explore the doctor’s explanation of liver health and questions to bring to your consultation.' },
-]
+const chapters = [
+  { name: 'The body', first: 'Obesity &', last: 'gastro care.', description: 'Consultations on weight and digestive health in Velachery, with health guidance in Tamil.', image: '/anatomy/linen.svg', alt: 'A linen-clad figure viewed from the shoulders to the hips.', stop: 0 },
+  { name: 'Inside the body', first: 'Inside the', last: 'abdomen.', description: 'Look beneath the surface. Follow the illustration to see where the stomach sits in the upper abdomen.', image: '/anatomy/abdomen.svg', alt: 'An illustrated abdomen with the stomach picked out in terracotta.', stop: .48 },
+  { name: 'The stomach', first: 'Meet your', last: 'stomach.', description: `Explore digestive health in Tamil with ${clinic.doctor}, or bring your questions to the clinic.`, image: '/anatomy/stomach.svg', alt: 'An isolated three-dimensional stomach in warm terracotta.', stop: 1 },
+] as const
 
-function AnatomyFallback() {
-  return <svg viewBox="0 0 400 570" className="anatomy-fallback" role="img" aria-label="Stylised illustration of the body and digestive organs">
-    <defs><linearGradient id="anatomy-fallback-skin" x2="1" y2=".6"><stop stopColor="#9ed5c8" stopOpacity=".08" /><stop offset=".55" stopColor="#c5eee0" stopOpacity=".25" /><stop offset="1" stopColor="#a0d0c7" stopOpacity=".08" /></linearGradient></defs>
-    <ellipse cx="200" cy="80" rx="30" ry="43" fill="url(#anatomy-fallback-skin)" stroke="#98d7ca" strokeOpacity=".4" />
-    <path d="M179 119 L177 143 L139 159 Q125 164 116 195 L84 350 Q84 370 99 362 L139 235 L145 297 Q131 349 148 398 L164 476 L188 476 L200 411 L212 476 L236 476 L252 398 Q269 349 255 297 L261 235 L301 362 Q316 370 316 350 L284 195 Q275 164 261 159 L223 143 L221 119" fill="url(#anatomy-fallback-skin)" stroke="#9dd6cb" strokeOpacity=".4" />
-    <path d="M201 159 L201 238 Q201 252 217 260" fill="none" stroke="#f0b6a2" strokeWidth="9" strokeLinecap="round" />
-    <path d="M218 247 Q240 235 250 261 Q261 297 228 309 Q211 316 196 297 Q186 283 177 294" fill="#d9957e" stroke="#f0b6a2" strokeWidth="3" />
-    <path d="M153 258 Q179 239 205 251 L208 270 Q186 291 158 280Z" fill="#ad7769" />
-    <path d="M162 383 L150 370 L150 329 Q150 318 165 318 L239 318 Q250 318 250 332 L250 377 L218 400 L218 419" fill="none" stroke="#b5867c" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M171 334 L230 334 Q240 334 237 346 L173 350 Q160 350 168 363 L230 367 Q242 367 230 381 L174 381" fill="none" stroke="#e5b49d" strokeWidth="9" strokeLinecap="round" />
-    <ellipse cx="200" cy="495" rx="110" ry="15" fill="none" stroke="#8bdac7" strokeOpacity=".3" />
-  </svg>
+function loadPlate(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('Anatomy plate unavailable'))
+    image.src = src
+  })
 }
 
 export function AnatomyExperience() {
+  const section = useRef<HTMLElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const artwork = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const stomachLabel = useRef<HTMLDivElement>(null)
-  const liverLabel = useRef<HTMLDivElement>(null)
-  const controls = useRef<AnatomyControls>({ focus: 'body', paused: false, turn: 0 })
-  const [focus, setFocus] = useState<AnatomyFocus>('body')
-  const [paused, setPaused] = useState(false)
-  const [reducedMotion, setReducedMotion] = useState(false)
-  const [ready, setReady] = useState(false)
-  const [unavailable, setUnavailable] = useState(false)
-  const selected = focuses.find(option => option.id === focus)!
+  const leader = useRef<SVGPathElement>(null)
+  const marker = useRef<SVGCircleElement>(null)
+  const select = useRef<(index: number) => void>(() => {})
+  const [chapter, setChapter] = useState(0)
+  const [interactive, setInteractive] = useState(false)
+  const current = chapters[chapter]
 
   useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReducedMotion(preference.matches)
-    update(); preference.addEventListener('change', update)
-    return () => preference.removeEventListener('change', update)
-  }, [])
+    const root = section.current!, sticky = panel.current!, frame = artwork.current!, surface = canvas.current!
+    const header = document.querySelector<HTMLElement>('.site-header')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let renderer: ReturnType<typeof createAnatomyScene> | undefined
+    let disposed = false, pending = 0, generation = 0, index = 0
+    let top = 0, length = 0, width = 0, height = 0, progress = 0
+    let layers: Promise<HTMLImageElement[]> | undefined
+    let lastDraw = -1
 
-  useEffect(() => {
-    let cancelled = false
-    let dispose: (() => void) | undefined
-    const target = canvas.current
-    if (!target) return
-    import('@/lib/anatomy-scene').then(({ createAnatomyScene }) => {
-      if (cancelled) return
+    function paint(value: number) {
+      progress = Math.max(0, Math.min(1, value))
+      const next = progress < .30 ? 0 : progress < .73 ? 1 : 2
+      if (next !== index) { index = next; setChapter(next) }
+      if (progress === lastDraw) return
+      lastDraw = progress
+      root.style.setProperty('--atlas-progress', String(progress))
+      const point = renderer?.draw(progress, width, height)
+      if (point) {
+        const textX = width * .81, textY = height * .18
+        leader.current?.setAttribute('d', `M ${point.x} ${point.y} L ${textX - 8} ${textY} H ${textX}`)
+        marker.current?.setAttribute('cx', String(point.x))
+        marker.current?.setAttribute('cy', String(point.y))
+      }
+    }
+    function update() {
+      pending = 0
+      if (!reduced.matches && length > 0) paint((top - root.getBoundingClientRect().top) / length)
+      else paint(progress)
+    }
+    function schedule() {
+      if (!pending) pending = requestAnimationFrame(update)
+    }
+    function measure() {
+      const headerHeight = header?.offsetHeight ?? 0
+      root.style.setProperty('--atlas-header', headerHeight + 'px')
+      // On short screens the copy scrolls normally until the illustration fits.
+      top = Math.min(headerHeight, window.innerHeight - sticky.offsetHeight)
+      root.style.setProperty('--atlas-top', top + 'px')
+      length = Math.max(0, root.offsetHeight - sticky.offsetHeight)
+      width = frame.clientWidth
+      height = frame.clientHeight
+      lastDraw = -1
+      schedule()
+    }
+    async function configure() {
+      const token = ++generation
+      renderer?.dispose()
+      renderer = undefined
+      root.dataset.canvas = 'false'
+      root.dataset.scroll = String(!reduced.matches)
+      measure()
+      if (reduced.matches) { paint(chapters[1].stop); return }
       try {
-        dispose = createAnatomyScene(target, {
-          controls: controls.current,
-          onProject(stomach, liver) {
-            if (stomachLabel.current) stomachLabel.current.style.transform = `translate(${stomach[0]}px, ${stomach[1]}px)`
-            if (liverLabel.current) liverLabel.current.style.transform = `translate(${liver[0]}px, ${liver[1]}px)`
-          },
-          onUnavailable: () => { if (!cancelled) { setReady(false); setUnavailable(true) } },
-        })
-        setReady(true)
-      } catch { setUnavailable(true) }
-    }).catch(() => { if (!cancelled) setUnavailable(true) })
-    return () => { cancelled = true; dispose?.() }
+        layers ??= Promise.all(chapters.map(c => loadPlate(c.image)))
+        const [{ createAnatomyScene }, images] = await Promise.all([import('@/lib/anatomy-scene'), layers])
+        if (disposed || token !== generation) return
+        renderer = createAnatomyScene(surface, images)
+        lastDraw = -1
+        update()
+        root.dataset.canvas = 'true'
+      } catch {
+        // The same three plates remain available with native scrolling or chapter controls.
+        layers = undefined
+      }
+    }
+    function contextLost(event: Event) {
+      event.preventDefault()
+      generation++
+      renderer?.dispose()
+      renderer = undefined
+      root.dataset.canvas = 'false'
+    }
+    select.current = next => {
+      if (reduced.matches || length === 0) { paint(chapters[next].stop); return }
+      const target = window.scrollY + root.getBoundingClientRect().top - top + length * chapters[next].stop
+      window.scrollTo({ top: Math.round(target), behavior: 'smooth' })
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(sticky)
+    observer.observe(frame)
+    observer.observe(root)
+    if (header) observer.observe(header)
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', schedule, { passive: true })
+    reduced.addEventListener('change', configure)
+    surface.addEventListener('webglcontextlost', contextLost)
+    surface.addEventListener('webglcontextrestored', configure)
+    setInteractive(true)
+    void configure()
+    return () => {
+      disposed = true
+      generation++
+      cancelAnimationFrame(pending)
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', schedule)
+      reduced.removeEventListener('change', configure)
+      surface.removeEventListener('webglcontextlost', contextLost)
+      surface.removeEventListener('webglcontextrestored', configure)
+      renderer?.dispose()
+    }
   }, [])
 
-  useEffect(() => {
-    controls.current.focus = focus
-    controls.current.paused = paused || reducedMotion
-    canvas.current?.dispatchEvent(new Event('anatomy-update'))
-  }, [focus, paused, reducedMotion])
-
-  function rotate(direction: number) {
-    controls.current.turn += direction * .30
-    canvas.current?.dispatchEvent(new Event('anatomy-update'))
-  }
-
-  return <div className={`anatomy-experience ${ready ? 'anatomy-ready' : ''}`} data-focus={focus}>
-    <div className="anatomy-figure">
-      <div className="anatomy-ambient" aria-hidden="true" />
-      <div className="anatomy-topline"><span><i aria-hidden="true" />A CLOSER LOOK WITHIN</span><span className="anatomy-sidenote">COGS / HEALTH EXPLAINED</span></div>
-      <div className="anatomy-fallback-wrap" aria-hidden={ready}><AnatomyFallback /></div>
-      <canvas ref={canvas} className="anatomy-canvas" role="img" aria-label="Interactive 3D illustration of a translucent body, stomach, liver and intestines. Drag horizontally or use the rotate buttons to explore." aria-hidden={!ready} />
-      <div className="anatomy-label-anchor anatomy-stomach-anchor" ref={stomachLabel} aria-hidden="true"><span className="anatomy-label anatomy-label-stomach"><i />Stomach</span></div>
-      <div className="anatomy-label-anchor anatomy-liver-anchor" ref={liverLabel} aria-hidden="true"><span className="anatomy-label anatomy-label-liver">Liver<i /></span></div>
-      <div className="anatomy-figure-footer"><span>Illustrative anatomy</span>{ready && <span className="anatomy-drag-hint"><MoveHorizontal size={13} aria-hidden="true" />Drag to explore</span>}</div>
-      <div className="anatomy-view-controls" aria-label="3D view controls">
-        <button type="button" onClick={() => rotate(-1)} disabled={!ready || unavailable} aria-label="Rotate view left"><RotateCcw size={15} aria-hidden="true" /></button>
-        <button type="button" onClick={() => setPaused(value => !value)} disabled={!ready || reducedMotion || unavailable} aria-label={reducedMotion ? 'Automatic motion disabled by your motion preference' : paused ? 'Resume automatic motion' : 'Pause automatic motion'} aria-pressed={paused || reducedMotion}>{paused || reducedMotion ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}</button>
-        <button type="button" onClick={() => rotate(1)} disabled={!ready || unavailable} aria-label="Rotate view right"><RotateCw size={15} aria-hidden="true" /></button>
+  return <section className="atlas" aria-label="From the whole body to the stomach" ref={section} data-chapter={chapter}>
+    <div className="atlas-sticky" ref={panel}>
+      <div className="atlas-layout site-width">
+        <div className="atlas-copy">
+          <p className="atlas-location"><MapPin aria-hidden="true" size={14} />{clinic.location || 'Chennai'}</p>
+          <h1 className="atlas-title" aria-label="Obesity and gastro care in Chennai"><span key={chapter} aria-hidden="true">{current.first}<br /><em>{current.last}</em></span></h1>
+          <p className="atlas-description" key={current.name}>{current.description}</p>
+          <div className="atlas-actions">
+            <a className="atlas-call" href={clinic.callHref}><Phone size={15} aria-hidden="true" />Call the clinic</a>
+            <Link className="atlas-link" to="/health-library" search={{ topic: 'digestive' }}>Digestive health videos <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          </div>
+          {interactive && <button className="atlas-scroll" type="button" onClick={() => chapter < 2 ? select.current(chapter + 1) : document.getElementById('care-heading')?.scrollIntoView({ behavior: 'instant' })}>
+            <span><ArrowDown size={15} aria-hidden="true" /></span>{chapter === 2 ? 'Explore care at COGS' : 'Scroll to look inside'}
+          </button>}
+        </div>
+        {doctorPortrait && <figure className="atlas-portrait">
+          <div className="portrait-window">
+            <img src={doctorPortrait.src} width={doctorPortrait.width} height={doctorPortrait.height}
+              alt={clinic.doctor} fetchPriority="high" />
+          </div>
+          <figcaption><strong>{clinic.doctor}</strong><span>{clinic.name}</span></figcaption>
+        </figure>}
+        <figure className="atlas-figure">
+          <div className="atlas-art" ref={artwork} role="img" aria-label={current.alt}>
+            <img className="atlas-poster" src={current.image} alt="" fetchPriority="high" />
+            <div className="atlas-shadow" aria-hidden="true" />
+            <canvas ref={canvas} aria-hidden="true" />
+            <svg className="atlas-leader" aria-hidden="true"><path ref={leader} /><circle ref={marker} r="2.5" /></svg>
+            <span className="atlas-pin" aria-hidden="true">Stomach</span>
+          </div>
+          <figcaption className="atlas-caption">
+            <span className="atlas-plate-index" aria-hidden="true"><b>0{chapter + 1}</b> / 03</span>
+            <span className="atlas-mobile-cue"><ArrowDown size={12} aria-hidden="true" />Scroll</span>
+            <div className="atlas-chapters" role="group" aria-label="Illustration chapters">{chapters.map((item, i) =>
+              <button key={item.image} type="button" disabled={!interactive} aria-pressed={chapter === i} onClick={() => select.current(i)}>{item.name}</button>
+            )}</div>
+          </figcaption>
+        </figure>
       </div>
+      <div className="atlas-track" aria-hidden="true"><i /></div>
     </div>
-    <div className="anatomy-focus-tabs" role="group" aria-label="Explore health focus">
-      {focuses.map(option => <button key={option.id} type="button" aria-pressed={focus === option.id} onClick={() => { controls.current.turn = 0; setFocus(option.id) }}><span aria-hidden="true" />{option.label}</button>)}
-    </div>
-    <div className="anatomy-focus-copy" aria-live="polite"><div><p>{selected.title}</p><span>{selected.description}</span></div><Link to="/health-library" search={{ topic: focus === 'body' ? 'all' : 'digestive' }} aria-label={`Explore ${focus === 'body' ? 'all' : focus === 'liver' ? 'liver' : 'digestive'} health videos`}><ArrowUpRight size={19} aria-hidden="true" /></Link></div>
-  </div>
+  </section>
 }
