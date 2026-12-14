@@ -1,6 +1,6 @@
 import { SitePage } from '@/components/site-page'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowRight, ArrowUpRight, HeartPulse, Leaf, MapPin, MoveUpRight, Phone, Play, Scale, Stethoscope } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, HeartPulse, Leaf, MapPin, MoveUpRight, Phone, Play, Scale, Stethoscope } from 'lucide-react'
 import { clinic, featuredVideo, previewVideos, topics } from '@/lib/business'
 import type { Topic } from '@/lib/business'
 import { SourceImage } from '@/components/health-video'
@@ -14,25 +14,6 @@ const careTopics = [
   { topic: 'recovery', name: 'After surgery', description: 'Food, movement and everyday life during recovery.', icon: HeartPulse },
   { topic: 'wellbeing', name: 'Everyday wellbeing', description: 'Healthy ageing, medicine safety and preventive habits.', icon: Leaf },
 ] satisfies { topic: Topic; name: string; description: string; icon: typeof Scale }[]
-
-function DoctorBanner() {
-  return <section className="doctor-banner" aria-labelledby="doctor-banner-title">
-    <div className="doctor-banner-layout site-width">
-      <div className="doctor-banner-copy">
-        <p className="doctor-banner-place"><MapPin size={14} aria-hidden="true" />{clinic.location}</p>
-        <h1 id="doctor-banner-title">Obesity &amp;<br /><em>gastro care.</em></h1>
-        <p className="doctor-banner-name">{clinic.doctor}</p>
-        <div className="doctor-banner-actions">
-          <a href={clinic.callHref}><Phone size={15} aria-hidden="true" />Call the clinic</a>
-          <a href="#illustrated-guide">Explore the book <ArrowDown size={15} aria-hidden="true" /></a>
-        </div>
-      </div>
-      <div className="doctor-banner-photo">
-        <img src="/cogs-centre.jpg" width="1200" height="630" alt={clinic.doctor + ' at COGS Centre'} fetchPriority="high" />
-      </div>
-    </div>
-  </section>
-}
 
 function CareGuide() {
   return <section className="home-care" aria-labelledby="care-heading">
@@ -118,7 +99,6 @@ function VisitClinic() {
 
 function Home() {
   return <SitePage className="cogs-home">
-    <DoctorBanner />
     <AnatomyExperience />
     <CareGuide />
     <HealthJournal />

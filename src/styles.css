@@ -556,27 +556,3 @@ body:has(.cogs-home) .site-footer .footer-main nav { flex-direction: row; flex-w
 @media (hover:hover) and (prefers-reduced-motion: no-preference) {
   .book-stage:hover .book-cover { transform:translateZ(3px) rotateY(-143deg); transition-duration:.65s; }
 }
-
-.doctor-banner { background: #103656; color: #fff; }
-.doctor-banner-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.85fr); gap: clamp(8px,3vw,50px); align-items: center; }
-.doctor-banner-copy { padding: clamp(28px,5vw,76px) 0; }
-.doctor-banner-place { display: flex; align-items: center; gap: 8px; color: #d1e7f8; font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
-.doctor-banner h1 { margin: clamp(16px,2vw,30px) 0; font: 400 clamp(54px,6.9vw,106px)/.98 Georgia,serif; letter-spacing: -.061em; }
-.doctor-banner h1 em { color: #aed8fb; }
-.doctor-banner-name { font: 400 clamp(24px,2.5vw,36px)/1.2 Georgia,serif; }
-.doctor-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: clamp(18px,2.6vw,37px); }
-.doctor-banner-actions a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 650; }
-.doctor-banner-actions a:first-child { border-radius: 100px; background: #fff; color: #103656; padding: 11px 19px; }
-.doctor-banner-actions a:last-child { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #8fb8d7; }
-.doctor-banner-photo { align-self: end; justify-self: center; position: relative; width: min(100%,460px); aspect-ratio: 560/630; overflow: hidden; }
-.doctor-banner-photo img { position: absolute; right: 0; bottom: 0; display: block; height: 100%; width: auto; max-width: none; }
-@media (max-width: 767px) {
-  .doctor-banner-layout { grid-template-columns: minmax(0,.95fr) minmax(0,1fr); gap: 10px; }
-  .doctor-banner h1 { font-size: clamp(33px,7.3vw,55px); margin-block:14px; }
-  .doctor-banner-name { font-size: clamp(19px,3.5vw,25px); }
-  .doctor-banner-place { font-size: 9px; letter-spacing: .05em; gap: 4px; }
-  .doctor-banner-photo { width: 100%; align-self: center; }
-  .doctor-banner-actions { margin-top: 12px; gap: 2px 14px; }
-  .doctor-banner-actions a { min-height: 38px; font-size: 11px; }
-  .doctor-banner-actions a:first-child { padding: 9px 13px; }
-}

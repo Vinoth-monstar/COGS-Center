@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowUpRight, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, MapPin, Phone, Play, X } from 'lucide-react'
 import { clinic, doctorPortrait, videos } from '@/lib/business'
 import type { createAnatomyScene } from '@/lib/anatomy-scene'
 
@@ -166,9 +166,11 @@ export function AnatomyExperience() {
     <div className="atlas-sticky" ref={panel}>
       <div className="atlas-layout site-width">
         <div className="atlas-copy">
-          <h2 className="atlas-title">Inside<br /><em>the body.</em></h2>
-          <p className="atlas-description">Open the illustrated guide and follow the body into a close-up of the stomach, with Tamil health lessons from {clinic.doctor}.</p>
+          <p className="atlas-location"><MapPin size={14} aria-hidden="true" />{clinic.location}</p>
+          <h1 className="atlas-title">Obesity &amp;<br /><em>gastro care.</em></h1>
+          <p className="atlas-description">Explore the body with {clinic.doctor}, and find care for weight and digestive health in Velachery.</p>
           <div className="atlas-actions">
+            <a className="atlas-call" href={clinic.callHref}><Phone size={15} aria-hidden="true" />Call the clinic</a>
             <Link className="atlas-link" to="/health-library" search={{ topic: 'digestive' }}>Digestive health videos <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
           {interactive && <button className="atlas-scroll" type="button" onClick={() => chapter < 3 ? select.current(chapter + 1) : document.getElementById('care-heading')?.scrollIntoView({ behavior: 'instant' })}>
