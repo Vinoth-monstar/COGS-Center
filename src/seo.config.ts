@@ -8,14 +8,14 @@ import type { SeoConfig } from '@/lib/monstarx/seo'
 export const seo: SeoConfig = {
   "siteUrl": "",
   "siteName": "COGS Centre",
-  "defaultTitle": "COGS Centre | Obesity & Gastro Care in Chennai",
-  "titleTemplate": "%s · COGS Centre",
-  "defaultDescription": "Get to know COGS Centre in Velachery, Chennai. Explore Tamil health explanations from Dr. Prabudoss and contact the clinic for consultation enquiries.",
+  "defaultTitle": "Obesity & Gastro Care in Chennai | COGS Centre",
+  "titleTemplate": "%s | COGS Centre",
+  "defaultDescription": "Meet Dr. Prabudoss at COGS Centre in Velachery, Chennai. Explore obesity and digestive health care, watch Tamil health guides and contact the clinic.",
   "keywords": [],
   "locale": "en",
   "themeColor": "",
-  "image": null,
-  "imageAlt": "",
+  "image": "/cogs-centre.jpg",
+  "imageAlt": "Dr. Prabudoss of COGS Centre, providing obesity and gastro care in Velachery, Chennai.",
   "twitterSite": "",
   "twitterCard": "summary_large_image",
   "indexable": false,
@@ -54,8 +54,8 @@ export const seo: SeoConfig = {
   "pages": [
     {
       "path": "/",
-      "title": "COGS Centre | Your Health, Better Understood",
-      "description": "Obesity and gastro care in Velachery, Chennai. Explore Dr. Prabudoss’s Tamil health guidance and call COGS Centre for a consultation enquiry.",
+      "title": "Obesity & Gastro Care in Chennai",
+      "description": "Meet Dr. Prabudoss at COGS Centre in Velachery, Chennai. Explore obesity and digestive health care, watch Tamil health guides and contact the clinic.",
       "summary": "COGS Centre is Chennai Obesity & Gastro Surgeons Clinic in Velachery, Chennai. The site introduces the clinic, shares Tamil health-awareness videos from Dr. Prabudoss, and provides its published phone number and address."
     },
     {
@@ -69,8 +69,8 @@ export const seo: SeoConfig = {
     },
     {
       "path": "/health-library",
-      "title": "Tamil Health Video Library",
-      "description": "Watch Dr. Prabudoss’s explanations on weight, nutrition, liver health, recovery after surgery and everyday wellbeing from COGS Centre.",
+      "title": "Tamil Health Videos with Dr. Prabudoss",
+      "description": "Watch Dr. Prabudoss’s Tamil videos on weight, nutrition, liver health and recovery after surgery in the COGS Centre health library.",
       "summary": "A topic-based library of nine COGS Centre health-awareness reels, each linked to its original Instagram post. The videos provide general information rather than personal medical advice."
     },
     {
@@ -84,8 +84,8 @@ export const seo: SeoConfig = {
     },
     {
       "path": "/visit",
-      "title": "Visit COGS Centre in Velachery, Chennai",
-      "description": "Find COGS Centre’s address in Velachery, Chennai. Call the clinic for consultation enquiries, get directions and prepare for your visit.",
+      "title": "Visit the Clinic in Velachery, Chennai",
+      "description": "Find COGS Centre in Velachery, Chennai. Get the clinic address, phone number and directions, and call to ask about a consultation with Dr. Prabudoss.",
       "summary": "Plan a visit to COGS Centre using the clinic’s published address and phone number. Contact the clinic directly for availability and consultation fees."
     }
   ],
